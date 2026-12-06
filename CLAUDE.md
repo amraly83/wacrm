@@ -35,10 +35,10 @@ Every table carries `account_id`. `profiles` holds `account_id` + `account_role`
 
 There are two auth entry points and they are not interchangeable:
 
-| Caller | Helper | Client | Identity |
-|---|---|---|---|
-| Dashboard (cookie session) | `requireRole()` / `getCurrentAccount()` in `src/lib/auth/account.ts` | `src/lib/supabase/server.ts` (RLS-scoped) | `auth.uid()` |
-| Public API (bearer key) | `requireApiKey(request, scope)` in `src/lib/auth/api-context.ts` | service role | key's `accountId` |
+| Caller                     | Helper                                                               | Client                                    | Identity          |
+| -------------------------- | -------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
+| Dashboard (cookie session) | `requireRole()` / `getCurrentAccount()` in `src/lib/auth/account.ts` | `src/lib/supabase/server.ts` (RLS-scoped) | `auth.uid()`      |
+| Public API (bearer key)    | `requireApiKey(request, scope)` in `src/lib/auth/api-context.ts`     | service role                              | key's `accountId` |
 
 Both throw typed errors mapped by `toErrorResponse` / `toApiErrorResponse`. Never hand-roll a 401/403 check in a route.
 
@@ -104,5 +104,5 @@ WhatsApp tokens are AES-256-GCM encrypted with `ENCRYPTION_KEY` (`src/lib/whatsa
 - `ENCRYPTION_KEY` and `META_APP_SECRET` are read at module load; tests rely on the dummy values in `vitest.config.ts` and `ci.yml` staying identical.
 - Route-gating is cosmetic: `useCan` and `GatedButton` hide UI, but every API route re-checks role server-side. Never treat a hidden button as authorization.
 - `npm run lint` has a pre-existing warning backlog; the PR template asks only that you add no new errors.
-- The clone URL in `README.md` and `CONTRIBUTING.md` quick-starts is the literal placeholder `https://github.com/<your-username>/wacrm.git` — substituting your own fork's owner/repo is a required manual step. When quoting a getting-started command to someone, always replace the placeholder; the bare URL returns HTTP 400 from GitHub.
+- The quick-starts in `README.md` and `CONTRIBUTING.md` clone the real upstream (`github.com/ArnasDon/wacrm`) then run `git remote set-url origin …YOUR-USERNAME…` — that `YOUR-USERNAME` token is still a placeholder the reader must replace. Never emit a literal `<your-username>` URL: GitHub returns HTTP 400 for it.
 - Next 16 renamed the `middleware` file convention to `proxy` (`src/proxy.ts`, exporting `proxy`); this repo still ships `src/middleware.ts`, so every `next dev` start logs a deprecation warning. Migrate with `npx @next/codemod@canary middleware-to-proxy .` when you touch that file, and treat the `middleware`/Edge-Runtime/`allowedDevOrigins` startup warnings as expected, not failures.
