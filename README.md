@@ -107,8 +107,10 @@ in an afternoon and make yours.
 
 ```bash
 # Fork on GitHub first: https://github.com/ArnasDon/wacrm → Fork
-git clone https://github.com/<your-username>/wacrm.git
+git clone https://github.com/ArnasDon/wacrm.git
 cd wacrm
+# Point origin at your fork so your commits land there
+git remote set-url origin https://github.com/YOUR-USERNAME/wacrm.git
 npm install
 cp .env.local.example .env.local   # fill in Supabase + Meta creds
 npm run dev

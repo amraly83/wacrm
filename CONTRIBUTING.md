@@ -17,9 +17,10 @@ opinions become yours.
 
 ```bash
 # 1. Fork on GitHub: https://github.com/ArnasDon/wacrm → Fork
-# 2. Clone your fork
-git clone https://github.com/<your-username>/wacrm.git
+# 2. Clone the template, then point origin at your fork
+git clone https://github.com/ArnasDon/wacrm.git
 cd wacrm
+git remote set-url origin https://github.com/YOUR-USERNAME/wacrm.git
 
 cp .env.local.example .env.local   # fill in Supabase + Meta creds
 npm install
