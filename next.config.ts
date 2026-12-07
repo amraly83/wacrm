@@ -1,7 +1,7 @@
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
-const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 /**
  * Baseline security headers applied to every response.
@@ -21,22 +21,22 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  */
 const SECURITY_HEADERS = [
   {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains; preload',
   },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     // Microphone is allowed for same-origin (`self`) so the inbox
     // composer can record voice notes via MediaRecorder. Everything
     // else stays denied — a compromised dependency can't silently grab
     // the camera / geolocation / etc.
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
   },
   {
-    key: "Content-Security-Policy-Report-Only",
+    key: 'Content-Security-Policy-Report-Only',
     value: [
       "default-src 'self'",
       // Next.js needs 'unsafe-inline' for its inline hydration script
@@ -59,26 +59,42 @@ const SECURITY_HEADERS = [
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-    ].join("; "),
+    ].join('; '),
   },
 ] as const;
 
-const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP_LOCALE ?? "")
+const APP_LOCALE = ['en', 'pt', 'es', 'ko'].includes(
+  process.env.NEXT_PUBLIC_APP_LOCALE ?? ''
+)
   ? (process.env.NEXT_PUBLIC_APP_LOCALE as string)
-  : "en";
+  : 'en';
 
 const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
-      "@app-messages": `./messages/${APP_LOCALE}.json`,
+      '@app-messages': `./messages/${APP_LOCALE}.json`,
     },
   },
   // Emit a self-contained server bundle (.next/standalone) so the
   // Docker image can run without node_modules or the Next CLI.
   // Harmless outside Docker: `next start` keeps working as before.
-  output: "standalone",
+  output: 'standalone',
+  /**
+   * Inline SUPABASE_SCHEMA into both bundles.
+   *
+   * The browser client and the Realtime subscriptions read this value,
+   * but Next only inlines NEXT_PUBLIC_* automatically. Without this the
+   * client copy compiles to a runtime `process.env` lookup the browser
+   * cannot resolve, so it falls back to `public` while the server uses
+   * the private schema — the two halves of the app would disagree.
+   *
+   * Inlined at build time: change SUPABASE_SCHEMA, then rebuild.
+   */
+  env: {
+    SUPABASE_SCHEMA: process.env.SUPABASE_SCHEMA ?? '',
+  },
   experimental: {
-    turbopackPluginRuntimeStrategy: "workerThreads",
+    turbopackPluginRuntimeStrategy: 'workerThreads',
     cpus: 4,
   },
   // Stop `next dev` from overwriting the repo's hand-written AGENTS.md.
@@ -100,13 +116,13 @@ const nextConfig: NextConfig = {
    * has no effect on a production build.
    */
   allowedDevOrigins: [
-    "*.ngrok-free.app",
-    "*.ngrok.app",
-    "*.ngrok.io",
-    "*.trycloudflare.com",
-    "*.loca.lt",
+    '*.ngrok-free.app',
+    '*.ngrok.app',
+    '*.ngrok.io',
+    '*.trycloudflare.com',
+    '*.loca.lt',
     ...(process.env.ALLOWED_DEV_ORIGINS
-      ? process.env.ALLOWED_DEV_ORIGINS.split(",")
+      ? process.env.ALLOWED_DEV_ORIGINS.split(',')
           .map((origin) => origin.trim())
           .filter(Boolean)
       : []),
@@ -139,15 +155,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/api/:path*",
-        headers: [{ key: "Cache-Control", value: "no-store" }],
+        source: '/api/:path*',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
       },
       {
-        source: "/:path((?!_next/static|_next/image|api).*)",
+        source: '/:path((?!_next/static|_next/image|api).*)',
         headers: [
           {
-            key: "Cache-Control",
-            value: "private, no-store",
+            key: 'Cache-Control',
+            value: 'private, no-store',
           },
         ],
       },
@@ -155,7 +171,7 @@ const nextConfig: NextConfig = {
         // Security headers on every response, including /_next/static
         // assets (nosniff matters there) and /api/* (HSTS + referrer-
         // policy don't hurt).
-        source: "/:path*",
+        source: '/:path*',
         headers: [...SECURITY_HEADERS],
       },
     ];
