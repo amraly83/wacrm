@@ -12,6 +12,11 @@ import {
   type StoredPresence,
 } from "@/lib/presence";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 // How often the viewer re-derives presence locally. The online→offline
 // transition fires NO database event (it's just the clock passing the
 // staleness threshold), so without this tick a member who closes their
@@ -86,7 +91,7 @@ export function usePresence(enabled = true): UsePresenceResult {
         "postgres_changes",
         {
           event: "*",
-          schema: "public",
+          schema: schemaName,
           table: "member_presence",
           filter: `account_id=eq.${accountId}`,
         },

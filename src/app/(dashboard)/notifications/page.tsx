@@ -15,6 +15,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { notificationText } from "@/lib/notifications/notification-text";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 // Icon per notification type. Only one type exists today
 // (conversation_assigned) but this keeps future types a one-line add.
 const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
@@ -82,7 +87,7 @@ export default function NotificationsPage() {
         "postgres_changes",
         {
           event: "*",
-          schema: "public",
+          schema: schemaName,
           table: "notifications",
           filter: notificationsAccountFilter(accountId),
         },

@@ -9,6 +9,11 @@ import {
 } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 /**
  * Count of unread notifications for the current user. Used by the
  * sidebar to surface a badge on the Notifications nav entry.
@@ -42,7 +47,7 @@ export function useUnreadNotifications(): number {
         "postgres_changes",
         {
           event: "*",
-          schema: "public",
+          schema: schemaName,
           table: "notifications",
           filter: notificationsAccountFilter(accountId),
         },

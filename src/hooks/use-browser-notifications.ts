@@ -18,6 +18,11 @@ import {
   type NotificationLabels,
 } from "@/lib/notifications/browser-notify";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 const serverSnapshot = () => false;
 
 /**
@@ -123,7 +128,7 @@ export function useBrowserNotifications(): void {
       .channel("browser-notifications")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
+        { event: "INSERT", schema: schemaName, table: "messages" },
         (payload) => {
           // Re-check every time: the user can revoke permission in the
           // browser without the preference flipping.
