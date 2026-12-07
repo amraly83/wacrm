@@ -5,6 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchAllPages } from "@/lib/supabase/paged-query";
 import { applyUnreadChange, type UnreadChange } from "@/lib/inbox/unread-set";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 /**
  * Count of conversations with at least one unread inbound message for
  * the current user. Used by the sidebar to surface a green dot on the
@@ -48,7 +53,7 @@ export function useTotalUnread(): number {
       .channel("total-unread-realtime")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "conversations" },
+        { event: "*", schema: schemaName, table: "conversations" },
         (payload) => {
           const unreadIds = unreadIdsRef.current;
           applyUnreadChange(unreadIds, payload as unknown as UnreadChange);

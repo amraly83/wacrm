@@ -74,6 +74,11 @@ import {
   newTempMessageId,
 } from "@/lib/inbox/optimistic-messages";
 
+import { resolveSchema } from '@/lib/supabase/schema'
+
+// Realtime filters on the Postgres schema; keep it in step with SUPABASE_SCHEMA.
+const schemaName = resolveSchema()
+
 const MESSAGE_PAGE_SIZE = 200;
 
 interface ReplyDraft {
@@ -474,7 +479,7 @@ export function MessageThread({
         "postgres_changes",
         {
           event: "INSERT",
-          schema: "public",
+          schema: schemaName,
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
@@ -504,7 +509,7 @@ export function MessageThread({
         "postgres_changes",
         {
           event: "UPDATE",
-          schema: "public",
+          schema: schemaName,
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
@@ -517,7 +522,7 @@ export function MessageThread({
         "postgres_changes",
         {
           event: "DELETE",
-          schema: "public",
+          schema: schemaName,
           table: "message_reactions",
           filter: `conversation_id=eq.${conversationId}`,
         },
