@@ -80,7 +80,18 @@ for f in $(ls "$MIGRATIONS"/*.sql | sort); do
   printf '  %-52s ' "$name"
   # \b prevents rewriting a hypothetical `foo.public.bar`; the two
   # patterns are the only schema bindings these files contain.
-  if sed -E "s/\\bpublic\\./${SCHEMA}./g; s/search_path *= *public/search_path = ${SCHEMA}/g" "$f" \
+  #
+  # The last substitution is not cosmetic. Migrations 001 and 017 do
+  # `DROP TRIGGER ... ON auth.users` / `DROP FUNCTION ... handle_new_user`
+  # and recreate them. `auth.users` is shared by every app in the
+  # database, so replaying that verbatim would delete another app's
+  # signup trigger. Prefixing the trigger name scopes it to wacrm and
+  # leaves theirs untouched.
+  if sed -E "
+        s/\\bpublic\\./${SCHEMA}./g
+        s/search_path *= *public/search_path = ${SCHEMA}/g
+        s/\\bon_auth_user_created\\b/${SCHEMA}_on_auth_user_created/g
+      " "$f" \
        | psql "$CONN" -v ON_ERROR_STOP=1 -q 2>/tmp/wacrm-mig-err.$$; then
     echo ok
   else

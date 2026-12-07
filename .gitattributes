@@ -1,0 +1,6 @@
+# Shell scripts and SQL are consumed by Linux (psql, bash on the VPS or
+# in WSL). Windows checkouts use core.autocrlf, which rewrites these with
+# CRLF on clone — bash then fails with `set: pipefail\r: invalid option`.
+# Pin them to LF so the same bytes run everywhere.
+*.sh   text eol=lf
+*.sql  text eol=lf
