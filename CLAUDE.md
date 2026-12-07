@@ -4,6 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+## Hosting wacrm on a Supabase that already has data
+
+wacrm owns `public`. On a shared Supabase instance whose `public` belongs
+to another app, the migrations silently no-op and every query fails with
+`42703` / `PGRST202` on `public.*`. `SUPABASE_SCHEMA` moves wacrm to a
+private schema; `schema-isolation/README.md` has the procedure.
+
+Two facts that matter before touching a shared database:
+
+- `auth.users` is **shared by every app**. Migrations 001/017 do
+  `DROP TRIGGER ... ON auth.users`, so a naive replay deletes the other
+  app's signup trigger. `replay-into-schema.sh` namespaces it to
+  `<schema>_on_auth_user_created`; keep that rewrite if you change it.
+- PostgREST only serves schemas on `PGRST_DB_SCHEMAS`. A correct schema
+  that is not listed there fails with the same "does not exist" error as
+  a missing one.
+
 ## What this is
 
 Self-hostable, MIT-licensed WhatsApp CRM: a Next.js 16 App Router app on Supabase (Postgres + Auth + RLS), talking to the Meta WhatsApp Business Cloud API. Shared inbox, contacts, Kanban pipelines, broadcasts, no-code automations, a visual Flows builder, and a bring-your-own-key AI assistant. The repo is a template meant to be forked and deployed, not a product with an upstream feature backlog — see `CONTRIBUTING.md` before assuming a change belongs upstream.
