@@ -67,17 +67,24 @@ correct.
   listens.
 - All 58 migrations into `public`, in order.
 
-## Four settings that are not obvious
+## Five things that are not obvious
 
 Each of these cost a debugging cycle; they are the difference between
 "starts" and "works":
 
-| Setting                                        | Why                                                                                                     |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated`  | Without it the JWT's `role` claim is empty and PostgREST runs `SET ROLE ''` → `role "" does not exist`. |
-| `jwt-role-claim-key = ".role"`                 | GoTrue signs the role at the JWT top level; PostgREST's default reads it from inside a claims map.      |
-| `?search_path=auth` on GoTrue's `DATABASE_URL` | GoTrue expects `users` to resolve to `auth.users`.                                                      |
-| Proxy strips `/auth/v1` and `/rest/v1`         | Hosted Supabase's Kong does this; GoTrue serves `/health`, PostgREST serves `/profiles`.                |
+| Setting                                        | Why                                                                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated`  | Without it the JWT's `role` claim is empty and PostgREST runs `SET ROLE ''` → `role "" does not exist`.                                    |
+| `jwt-role-claim-key = ".role"`                 | GoTrue signs the role at the JWT top level; PostgREST's default reads it from inside a claims map.                                         |
+| `?search_path=auth` on GoTrue's `DATABASE_URL` | GoTrue expects `users` to resolve to `auth.users`.                                                                                         |
+| Proxy strips `/auth/v1` and `/rest/v1`         | Hosted Supabase's Kong does this; GoTrue serves `/health`, PostgREST serves `/profiles`.                                                   |
+| Proxy answers CORS preflight                   | GoTrue's `OPTIONS` is a bare 204 with no `Access-Control-Allow-Origin`; the browser blocks signup and the app reports **Failed to fetch**. |
+
+The CORS one is invisible from the terminal: `curl` sends no `Origin`, so
+`smoke-test.py` passed while the browser failed. The proxy now terminates
+`OPTIONS` (reflecting the request's origin and headers) and replaces the
+`Access-Control-*` headers on forwarded responses, which is what Kong's
+cors plugin does for a hosted stack.
 
 ## Ports
 
