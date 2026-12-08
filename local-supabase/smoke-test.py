@@ -30,6 +30,34 @@ def get(path, token):
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b"{}")
 
+def preflight(path, method, headers):
+    req = urllib.request.Request(
+        BASE + path,
+        headers={
+            "origin": "http://localhost:3000",
+            "access-control-request-method": method,
+            "access-control-request-headers": headers,
+        },
+        method="OPTIONS",
+    )
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.headers.get("access-control-allow-origin")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("access-control-allow-origin")
+
+
+# A browser cannot sign up without this: GoTrue answers OPTIONS itself with
+# a bare 204 and no allow-origin, so the proxy has to supply the CORS
+# headers. Without them supabase-js reports "Failed to fetch".
+st, origin = preflight(
+    "/auth/v1/signup", "POST", "authorization,x-client-info,apikey,content-type"
+)
+print("preflight:", st, origin)
+if st != 204 or not origin:
+    print("  missing CORS headers: the proxy is not answering preflight")
+    sys.exit(1)
+
 email = f"e2e-{secrets.token_hex(4)}@test.local"
 st, body = post("/auth/v1/signup", {"email": email, "password": "password123"})
 print("signup:", st)

@@ -291,12 +291,43 @@ ROUTES = [
     ("/auth/v1", int(os.environ.get("AUTH_PORT", "9999"))),
     ("/rest/v1", int(os.environ.get("REST_PORT", "54320"))),
 ]
-HOP = {"connection", "keep-alive", "transfer-encoding", "upgrade", "host", "content-length"}
+HOP = {"connection", "keep-alive", "transfer-encoding", "upgrade", "host",
+       "content-length", "date", "server"}
+# CORS headers are owned by this proxy, not copied from upstream: GoTrue
+# answers OPTIONS with a bare 204 (no Access-Control-Allow-Origin) and
+# PostgREST allows only a narrow header list. Hosted Supabase is saved by
+# Kong's cors plugin sitting in front of both; without it the browser
+# blocks preflight and supabase-js reports "Failed to fetch".
+CORS_HEADERS = ("authorization, x-client-info, apikey, content-type, "
+                "x-supabase-api-version, accept-profile, content-profile, "
+                "prefer, range, x-upsert")
+CORS_METHODS = "GET, POST, PATCH, PUT, DELETE, OPTIONS, HEAD"
 
 class Proxy(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    def _send_cors(self):
+        origin = self.headers.get("origin")
+        if not origin:
+            return
+        self.send_header("access-control-allow-origin", origin)
+        self.send_header("access-control-allow-credentials", "true")
+        self.send_header("vary", "Origin")
+
+    def _preflight(self):
+        self.send_response(204)
+        self._send_cors()
+        self.send_header("access-control-allow-methods", CORS_METHODS)
+        requested = self.headers.get("access-control-request-headers")
+        self.send_header("access-control-allow-headers", requested or CORS_HEADERS)
+        self.send_header("access-control-max-age", "86400")
+        self.send_header("content-length", "0")
+        self.end_headers()
+
     def _forward(self):
+        if self.command == "OPTIONS":
+            self._preflight(); return
+
         target = next((p for pre, p in ROUTES if self.path.startswith(pre)), None)
         if target is None:
             self.send_response(404); self.send_header("content-type", "application/json")
@@ -328,8 +359,12 @@ class Proxy(BaseHTTPRequestHandler):
 
         self.send_response(status)
         for k, v in (rheaders.items() if hasattr(rheaders, "items") else []):
-            if k.lower() not in HOP:
+            # Drop upstream CORS: it is either missing (GoTrue) or too
+            # narrow (PostgREST). Replacing beats sending duplicates,
+            # which browsers treat as an error.
+            if k.lower() not in HOP and not k.lower().startswith("access-control-"):
                 self.send_header(k, v)
+        self._send_cors()
         self.send_header("content-length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
