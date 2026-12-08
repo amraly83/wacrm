@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useCallback, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { Message, Conversation } from "@/types";
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { resolveSchema } from '@/lib/supabase/schema'
+import { useEffect, useRef, useCallback, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import type { Message, Conversation } from '@/types';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { resolveSchema } from '@/lib/supabase/schema';
 
 // Realtime filters on the Postgres schema, so it must match the client's.
 // Resolved once at module load: the value is build-time constant.
-const schemaName = resolveSchema()
+const schemaName = resolveSchema();
 
 interface RealtimeEvent<T> {
-  eventType: "INSERT" | "UPDATE" | "DELETE";
+  eventType: 'INSERT' | 'UPDATE' | 'DELETE';
   new: T;
   old: Partial<T>;
 }
@@ -52,29 +52,30 @@ export function useRealtime({
     const channel = supabase
       .channel(channelName)
       .on(
-        "postgres_changes",
-        { event: "*", schema: schemaName, table: "messages" },
+        'postgres_changes',
+        { event: '*', schema: schemaName, table: 'messages' },
         (payload) => {
           onMessageRef.current?.({
-            eventType: payload.eventType as RealtimeEvent<Message>["eventType"],
+            eventType: payload.eventType as RealtimeEvent<Message>['eventType'],
             new: payload.new as Message,
             old: payload.old as Partial<Message>,
           });
         }
       )
       .on(
-        "postgres_changes",
-        { event: "*", schema: schemaName, table: "conversations" },
+        'postgres_changes',
+        { event: '*', schema: schemaName, table: 'conversations' },
         (payload) => {
           onConversationRef.current?.({
-            eventType: payload.eventType as RealtimeEvent<Conversation>["eventType"],
+            eventType:
+              payload.eventType as RealtimeEvent<Conversation>['eventType'],
             new: payload.new as Conversation,
             old: payload.old as Partial<Conversation>,
           });
         }
       )
       .subscribe((status) => {
-        setIsConnected(status === "SUBSCRIBED");
+        setIsConnected(status === 'SUBSCRIBED');
       });
 
     channelRef.current = channel;

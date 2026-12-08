@@ -15,7 +15,7 @@
 //      this module is safe to import from both server and client.
 // ============================================================
 
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * The client type the rest of the app already uses.
@@ -27,7 +27,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
  * unchanged, while the client is still bound to SUPABASE_SCHEMA at
  * runtime.
  */
-export type SchemaClient = SupabaseClient
+export type SchemaClient = SupabaseClient;
 
 /**
  * The schema every wacrm table and function lives in.
@@ -38,19 +38,19 @@ export type SchemaClient = SupabaseClient
  * fail loudly at startup rather than produce confusing 404s.
  */
 export function resolveSchema(): string {
-  const raw = process.env.SUPABASE_SCHEMA?.trim()
-  if (!raw || raw === 'public') return 'public'
+  const raw = process.env.SUPABASE_SCHEMA?.trim();
+  if (!raw || raw === 'public') return 'public';
   if (!/^[a-z_][a-z0-9_]{0,62}$/.test(raw)) {
     throw new Error(
-      `SUPABASE_SCHEMA=${JSON.stringify(raw)} is not a valid Postgres schema name`,
-    )
+      `SUPABASE_SCHEMA=${JSON.stringify(raw)} is not a valid Postgres schema name`
+    );
   }
-  return raw
+  return raw;
 }
 
 /** Options fragment for supabase-js / supabase-ssr clients. */
 export function schemaOptions(): { db: { schema: string } } {
-  return { db: { schema: resolveSchema() } }
+  return { db: { schema: resolveSchema() } };
 }
 
 /** Service-role client. Bypasses RLS; callers must scope by account.
@@ -63,6 +63,6 @@ export function createAdminClient(): SchemaClient {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    schemaOptions(),
-  ) as SchemaClient
+    schemaOptions()
+  ) as SchemaClient;
 }

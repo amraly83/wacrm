@@ -196,8 +196,9 @@ GOTRUE_DISABLE_SIGNUP=false
 GOTRUE_JWT_SECRET=$JWT_SECRET
 GOTRUE_JWT_EXP=3600
 GOTRUE_JWT_AUD=authenticated
-# This is what puts `"role": "authenticated"` in the JWT. Without it the
+# This is what puts "role": "authenticated" into the JWT. Without it the
 # claim is empty and PostgREST tries SET ROLE '' -> "role does not exist".
+# (No backticks in this heredoc: it is unquoted, so bash would run them.)
 GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated
 GOTRUE_JWT_ADMIN_GROUP_NAME=service_role
 GOTRUE_EXTERNAL_EMAIL_ENABLED=true
@@ -259,7 +260,7 @@ db-uri = "postgresql://authenticator:postgres@localhost:5432/$DB"
 db-schemas = "public"
 db-anon-role = "anon"
 jwt-secret = "$JWT_SECRET"
-# GoTrue signs the Postgres role at the JWT top level (`"role":"authenticated"`),
+# GoTrue signs the Postgres role at the JWT top level ("role":"authenticated"),
 # not inside a claims object. PostgREST's default lookup reads .role from
 # the claims map, finds nothing, and tries to SET ROLE '' - "role does
 # not exist". This points it at the top-level claim.
